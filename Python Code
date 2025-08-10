@@ -1,0 +1,168 @@
+class User:
+    def __init__(self, user_id, name, email, password):
+        self.user_id = user_id
+        self.name = name
+        self.email = email
+        self.password = password
+
+
+class Client(User):
+    def __init__(self, user_id, name, email, password):
+        super().__init__(user_id, name, email, password)
+        self.job_posts = []
+        self.proposals = []
+
+    def add_job_post(self, title, job_description, required_skills):
+        job_post_id = len(self.job_posts) + 1
+        job_post = {"Id": job_post_id, "Title": title, "Job Description": job_description, "Required Skills": required_skills}
+        self.job_posts.append(job_post)
+        return job_post_id
+
+    def list_freelancers(self, job_post_id):
+        for proposal in self.proposals:
+            if proposal["Job Post Id"] == job_post_id:
+                print(f"Freelancer ID: {proposal['Freelancer Id']}, Proposal Status: {proposal['Status']}")
+
+    def respond_to_proposal(self, freelancer_id, job_post_id, status):
+        for proposal in self.proposals:
+            if proposal["Freelancer Id"] == freelancer_id and proposal["Job Post Id"] == job_post_id:
+                proposal["Status"] = status
+                break
+
+
+class Freelancer(User):
+    def __init__(self, user_id, name, email, password, phone_number, national_id):
+        super().__init__(user_id, name, email, password)
+        self.phone_number = phone_number
+        self.national_id = national_id
+        self.proposals = []
+
+    def search_job_posts(self, title, job_posts):
+        matching_job_posts = [job_post for job_post in job_posts if title.lower() in job_post["Title"].lower()]
+        return matching_job_posts
+
+    def send_proposal(self, job_post_id, skill_name):
+        proposal = {"Freelancer Id": self.user_id, "Job Post Id": job_post_id, "Skill Name": skill_name, "Status": "Pending"}
+        self.proposals.append(proposal)
+        return proposal
+
+
+def main():
+    clients = []
+    freelancers = []
+    job_posts = []
+
+    # Sample data for testing
+    client1 = Client(1, "Client1", "client1@example.com", "password")
+    clients.append(client1)
+
+    freelancer1 = Freelancer(1, "Freelancer1", "freelancer1@example.com", "password", "1234567890", "ABC123")
+    freelancers.append(freelancer1)
+
+    job_post_id = client1.add_job_post("Python Developer", "Looking for a Python developer", ["Python", "Django"])
+    job_posts.append({"Id": job_post_id, "Title": "Python Developer"})
+
+    while True:
+        print("\n1. Client Login\n2. Freelancer Login\n3. Exit")
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            # Client Login
+            user_id = input("Enter Your ID : ")
+            name = input("Enter Your Name : ")
+            email = input("Enter your email: ")
+            password = input("Enter your password: ")
+
+
+            current_client = next((client for client in clients
+            # if client.email == email and client.password == password
+            ), None)
+
+            if current_client:
+                print("Login successful as Client")
+                while True:
+                    print("\n1. Add Job Post\n2. List Freelancers for a Job Post\n3. Respond to Proposal\n4. Logout")
+                    client_choice = input("Enter your choice: ")
+
+                    if client_choice == "1":
+                        title = input("Enter job title: ")
+                        job_description = input("Enter job description: ")
+                        required_skills = input("Enter required skills (comma-separated): ").split(", ")
+                        job_post_id = current_client.add_job_post(title, job_description, required_skills)
+                        print(f"Job post added successfully with ID: {job_post_id}")
+
+                    elif client_choice == "2":
+                        for post in job_posts:
+                            print(f"{post['Id']}. {post['Title']}")
+                        selected_post_id = int(input("Enter Job Post ID: "))
+                        print("Freelancer1")
+                        current_client.list_freelancers(selected_post_id)
+
+                    elif client_choice == "3":
+                        freelancer_id = int(input("Enter Freelancer ID: "))
+                        selected_post_id = int(input("Enter Job Post ID: "))
+                        status = input("Enter Status (Accept/Reject): ")
+                        current_client.respond_to_proposal(freelancer_id, selected_post_id, status)
+                        print("Response sent successfully")
+
+                    elif client_choice == "4":
+                        break
+
+            else:
+                print("Invalid credentials")
+
+        elif choice == "2":
+            # Freelancer Login
+            user_id = input("Enter Your ID : ")
+            name = input("Enter Your Name : ")
+            email = input("Enter your email : ")
+            password = input("Enter your password : ")
+            phone_number = input("Enter Your Phone Number : ")
+            national_id = input("Enter Your National ID : ")
+
+
+
+            current_freelancer = next((freelancer for freelancer in freelancers
+            # if freelancer.email == email and freelancer.password == password
+            ), None)
+
+            if current_freelancer:
+                print("Login successful as Freelancer")
+                while True:
+                    print("\n1. Search Job Posts\n2. Send Proposal\n3. Check Proposal Status\n4. Logout")
+                    freelancer_choice = input("Enter your choice: ")
+
+                    if freelancer_choice == "1":
+                        title = input("Enter job title to search: ")
+                        matching_job_posts = current_freelancer.search_job_posts(title, job_posts)
+                        for post in matching_job_posts:
+                            print(f"{post['Id']}. {post['Title']}")
+
+                    elif freelancer_choice == "2":
+                        for post in job_posts:
+                            print(f"{post['Id']}. {post['Title']}")
+                        selected_post_id = int(input("Enter Job Post ID: "))
+                        skill_name = input("Enter your perfect skill for this job: ")
+                        proposal = current_freelancer.send_proposal(selected_post_id, skill_name)
+                        print(f"Proposal sent successfully with ID: {proposal['Job Post Id']}")
+
+                    elif freelancer_choice == "3":
+                        for proposal in current_freelancer.proposals:
+                            print(f"Job Post ID: {proposal['Job Post Id']}, Status: {proposal['Status']}")
+
+                    elif freelancer_choice == "4":
+                        break
+
+            else:
+                print("Invalid credentials")
+
+        elif choice == "3":
+            print("Exiting...")
+            break
+
+        else:
+            print("Invalid choice. Please enter a valid option.")
+
+
+if __name__ == "__main__":
+    main()
