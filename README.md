@@ -3,18 +3,18 @@
 A Python console-based application that simulates a simple freelancing platform for *clients* and *freelancers*.
 
 # Features
-- *User Roles & Interaction*
+  
+- User Roles & Interaction
 - Separate workflows for Clients and Freelancers via console-based menus.
-- *Client Functionality*
+- Client Functionality
 - Post jobs with descriptions and required skills.
 - View and manage freelancer proposals.
 - Accept or reject proposals.
-- *Freelancer Functionality*
+- Freelancer Functionality
 - Search job posts by title.
 - Send proposals for jobs with a skill description.
 - View status of submitted proposals (Pending, Accepted, or Rejected).
-- *OOP Design*
--
+- OOP Design
 - Clean use of Python classes, inheritance, and encapsulation to model Users, Clients, and Freelancers.
 
 # Technologies
