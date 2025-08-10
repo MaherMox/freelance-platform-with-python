@@ -18,7 +18,7 @@ A Python console-based application that simulates a simple freelancing platform 
 - Clean use of Python classes, inheritance, and encapsulation to model Users, Clients, and Freelancers.
 
 # Technologies
-- Python (OOP, console I/O)
+- Python (Core, OOP, console I/O)
 - No external libraries required.
 
 # How to Run
